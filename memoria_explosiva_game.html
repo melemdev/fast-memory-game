@@ -1,0 +1,1107 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #game-root {
+    font-family: 'Space Mono', monospace;
+    background: #0a0a0f;
+    min-height: 600px;
+    color: #e8e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #game-root::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a0a2e 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .screen { width: 100%; display: none; flex-direction: column; align-items: center; }
+  .screen.active { display: flex; }
+
+  /* ===== TELA INICIAL ===== */
+  #screen-start {
+    padding: 2rem 1.5rem;
+    gap: 1.5rem;
+    text-align: center;
+    min-height: 600px;
+    justify-content: center;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    letter-spacing: 4px;
+    line-height: 1;
+    color: #fff;
+  }
+  .logo span { color: #ff3a3a; }
+
+  .tagline {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #666;
+    text-transform: uppercase;
+  }
+
+  .bet-section {
+    background: #12121a;
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .bet-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #888;
+    text-transform: uppercase;
+  }
+
+  .bet-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+
+  .bet-amount span { color: #4ade80; }
+
+  .bet-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .bet-btn {
+    background: #1e1e2e;
+    border: 1px solid #3a3a4a;
+    border-radius: 6px;
+    color: #ccc;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 8px 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .bet-btn:hover { background: #2a2a3e; border-color: #6060a0; color: #fff; }
+  .bet-btn.active { background: #3a1a6e; border-color: #8060d0; color: #fff; }
+
+  .play-btn {
+    background: linear-gradient(135deg, #6020c0, #9040e0);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    padding: 1rem 3rem;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.1s;
+    width: 100%;
+    max-width: 340px;
+  }
+  .play-btn:hover { transform: scale(1.02); }
+  .play-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* ===== HUD ===== */
+  #hud {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem 0.5rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  .hud-mult {
+    display: flex;
+    flex-direction: column;
+  }
+  .hud-mult-label { font-size: 9px; letter-spacing: 2px; color: #666; text-transform: uppercase; }
+  .hud-mult-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    color: #f0c040;
+    transition: color 0.3s;
+  }
+
+  .hud-round {
+    text-align: center;
+  }
+  .hud-round-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    color: #888;
+  }
+
+  .hud-balance {
+    text-align: right;
+  }
+  .hud-bal-label { font-size: 9px; letter-spacing: 2px; color: #666; text-transform: uppercase; }
+  .hud-bal-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    color: #4ade80;
+  }
+
+  /* ===== CASHOUT BTN ===== */
+  #cashout-area {
+    width: 100%;
+    padding: 0 1.25rem;
+    display: none;
+  }
+
+  .cashout-btn {
+    width: 100%;
+    background: #0d2a1a;
+    border: 2px solid #4ade80;
+    border-radius: 10px;
+    color: #4ade80;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    animation: pulse-green 1.5s ease-in-out infinite;
+  }
+  .cashout-btn:hover { background: #1a4030; }
+
+  @keyframes pulse-green {
+    0%, 100% { border-color: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,0.3); }
+    50% { border-color: #86efac; box-shadow: 0 0 0 6px rgba(74,222,128,0); }
+  }
+
+  /* ===== ARENA DE SÍMBOLOS ===== */
+  #symbol-arena {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    min-height: 220px;
+    justify-content: center;
+    position: relative;
+  }
+
+  .symbol-sequence {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sym-card {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    border: 2px solid #3a3a4a;
+    background: #12121a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    position: relative;
+    user-select: none;
+  }
+
+  .sym-card.show { border-color: #6060c0; background: #1e1e35; }
+  .sym-card.correct { border-color: #4ade80; background: #0d2a1a; animation: flash-correct 0.4s ease; }
+  .sym-card.wrong { border-color: #ef4444; background: #2a0d0d; animation: flash-wrong 0.4s ease; }
+  .sym-card.bomb-reveal { border-color: #ff6600; background: #2a1200; animation: flash-bomb 0.5s ease; }
+  .sym-card:hover:not(.disabled) { transform: scale(1.05); border-color: #8080d0; }
+  .sym-card.disabled { cursor: default; opacity: 0.5; }
+
+  @keyframes flash-correct {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  @keyframes flash-wrong {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes flash-bomb {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.3); }
+    60% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #2a2a3a;
+    border: 1px solid #3a3a4a;
+    transition: background 0.2s;
+  }
+  .dot.done { background: #4ade80; border-color: #4ade80; }
+  .dot.current { background: #a080ff; border-color: #a080ff; }
+
+  /* ===== TIMER BAR ===== */
+  #timer-wrap {
+    width: 100%;
+    padding: 0 1.25rem;
+    display: none;
+  }
+  .timer-bar-bg {
+    height: 4px;
+    background: #1e1e2e;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: #a080ff;
+    border-radius: 2px;
+    transition: width 0.1s linear, background 0.5s;
+  }
+
+  /* ===== BOTÕES DE RESPOSTA ===== */
+  #answer-grid {
+    width: 100%;
+    padding: 0.5rem 1.25rem;
+    display: none;
+  }
+
+  .answer-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .ans-btn {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 2px solid #2a2a3a;
+    background: #12121a;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ans-btn:hover { transform: scale(1.06); border-color: #6060a0; background: #1e1e30; }
+  .ans-btn:active { transform: scale(0.95); }
+  .ans-btn.flash-ok { border-color: #4ade80; background: #0d2a1a; }
+  .ans-btn.flash-err { border-color: #ef4444; background: #2a0d0d; }
+
+  /* ===== STATUS MSG ===== */
+  #status-msg {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #888;
+    text-transform: uppercase;
+    min-height: 20px;
+    text-align: center;
+    padding: 0 1.25rem;
+    transition: color 0.3s;
+  }
+
+  /* ===== MODO RISCO ===== */
+  #risk-mode-area {
+    width: 100%;
+    padding: 0 1.25rem;
+    display: none;
+  }
+
+  .risk-btn {
+    width: 100%;
+    background: #1a0a00;
+    border: 2px solid #ff6600;
+    border-radius: 10px;
+    color: #ff9944;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 0.6rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .risk-btn:hover { background: #2a1200; }
+  .risk-btn.active { background: #2a1000; border-color: #ff4400; color: #ff6600; animation: pulse-danger 1s ease-in-out infinite; }
+
+  @keyframes pulse-danger {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,68,0,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(255,68,0,0); }
+  }
+
+  /* ===== OVERLAY EFEITOS ===== */
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    z-index: 100;
+    background: rgba(0,0,0,0.85);
+    text-align: center;
+    padding: 2rem;
+  }
+  #overlay.show { display: flex; }
+
+  .overlay-icon { font-size: 3.5rem; }
+
+  .overlay-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    letter-spacing: 4px;
+  }
+  .overlay-title.win { color: #f0c040; }
+  .overlay-title.loss { color: #ef4444; }
+  .overlay-title.bomb { color: #ff6600; }
+
+  .overlay-sub {
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #aaa;
+    max-width: 280px;
+  }
+
+  .overlay-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: #4ade80;
+  }
+
+  .overlay-missed {
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 1px;
+  }
+
+  .overlay-btn {
+    background: #3a20a0;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    padding: 0.75rem 2rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 1px;
+    margin-top: 0.5rem;
+  }
+  .overlay-btn:hover { background: #5030c0; }
+  .overlay-btn.secondary {
+    background: transparent;
+    border: 1px solid #3a3a4a;
+    color: #888;
+  }
+  .overlay-btn.secondary:hover { border-color: #6060a0; color: #ccc; }
+
+  /* ===== BOMB SHAKE ===== */
+  @keyframes shake-screen {
+    0%, 100% { transform: translateX(0); }
+    10% { transform: translateX(-8px) rotate(-1deg); }
+    20% { transform: translateX(8px) rotate(1deg); }
+    30% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    50% { transform: translateX(-3px); }
+    60% { transform: translateX(3px); }
+    70% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+  }
+  .shake { animation: shake-screen 0.5s ease; }
+
+  /* ===== ROUND ANNOUNCE ===== */
+  #round-announce {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    pointer-events: none;
+  }
+  #round-announce.show { display: flex; animation: round-pop 0.6s ease forwards; }
+
+  @keyframes round-pop {
+    0% { opacity: 0; transform: scale(0.5); }
+    40% { opacity: 1; transform: scale(1.1); }
+    70% { transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .round-announce-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 6px;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(160,128,255,0.8);
+  }
+
+  /* ===== SPECIAL SEQUENCE ===== */
+  .sym-card.special { border-color: #f0c040; background: #1a1500; animation: shimmer 1s ease-in-out infinite; }
+
+  @keyframes shimmer {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(240,192,64,0.4); }
+    50% { box-shadow: 0 0 12px 4px rgba(240,192,64,0.2); }
+  }
+
+  /* ===== NEAR MISS ===== */
+  #near-miss {
+    position: absolute;
+    bottom: 80px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    color: #ef4444;
+    display: none;
+    pointer-events: none;
+    animation: near-miss-anim 1.2s ease forwards;
+  }
+
+  @keyframes near-miss-anim {
+    0% { opacity: 0; transform: translateY(10px); }
+    20% { opacity: 1; transform: translateY(0); }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ===== BOMB INDICATOR ===== */
+  .bomb-warning {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #ff6644;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  #game-main {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    position: relative;
+  }
+</style>
+
+<div id="game-root">
+
+  <!-- TELA INICIAL -->
+  <div id="screen-start" class="screen active">
+    <div>
+      <div class="logo">MEMÓRIA<br><span>EXPLOSIVA</span></div>
+      <div class="tagline">Memorize. Repita. Ganhe.</div>
+    </div>
+
+    <div class="bet-section">
+      <div class="bet-label">Sua aposta</div>
+      <div class="bet-amount">R$ <span id="bet-display">10,00</span></div>
+      <div class="bet-buttons">
+        <button class="bet-btn active" data-val="10">R$10</button>
+        <button class="bet-btn" data-val="25">R$25</button>
+        <button class="bet-btn" data-val="50">R$50</button>
+        <button class="bet-btn" data-val="100">R$100</button>
+      </div>
+    </div>
+
+    <div style="background:#12121a;border:1px solid #2a2a3a;border-radius:10px;padding:1rem;max-width:340px;width:100%;font-size:11px;line-height:1.8;color:#888;">
+      <div style="color:#ccc;font-size:12px;letter-spacing:1px;margin-bottom:0.5rem;">COMO JOGAR</div>
+      Memorize a sequência → repita os símbolos na ordem.<br>
+      Bomba escondida pode estar em qualquer posição.<br>
+      Acerte tudo → multiplicador sobe. Erre → perde tudo.
+    </div>
+
+    <button class="play-btn" id="btn-start-game">JOGAR</button>
+  </div>
+
+  <!-- TELA DE JOGO -->
+  <div id="screen-game" class="screen">
+    <div id="hud">
+      <div class="hud-mult">
+        <div class="hud-mult-label">Multiplicador</div>
+        <div class="hud-mult-value" id="hud-mult">1.0x</div>
+      </div>
+      <div class="hud-round">
+        <div class="hud-round-num" id="hud-round">RODADA 1</div>
+      </div>
+      <div class="hud-balance">
+        <div class="hud-bal-label">Ganho potencial</div>
+        <div class="hud-bal-value" id="hud-balance">R$10,00</div>
+      </div>
+    </div>
+
+    <div id="cashout-area">
+      <button class="cashout-btn" id="btn-cashout">💰 SACAR R$0,00 AGORA</button>
+    </div>
+
+    <div id="game-main">
+      <div id="round-announce">
+        <div class="round-announce-text" id="round-announce-text">RODADA 1</div>
+      </div>
+
+      <div id="timer-wrap">
+        <div class="timer-bar-bg"><div class="timer-bar-fill" id="timer-bar" style="width:100%"></div></div>
+      </div>
+
+      <div id="symbol-arena">
+        <div class="symbol-sequence" id="sym-sequence"></div>
+        <div class="progress-dots" id="progress-dots"></div>
+      </div>
+
+      <div id="status-msg">Preparando...</div>
+
+      <div id="risk-mode-area">
+        <button class="risk-btn" id="btn-risk">⚡ MODO RISCO — +50% mult / +bomba</button>
+      </div>
+
+      <div id="answer-grid">
+        <div class="answer-buttons" id="answer-btns"></div>
+      </div>
+
+      <div id="near-miss"></div>
+    </div>
+  </div>
+
+  <!-- OVERLAY -->
+  <div id="overlay">
+    <div class="overlay-icon" id="ov-icon"></div>
+    <div class="overlay-title" id="ov-title"></div>
+    <div class="overlay-sub" id="ov-sub"></div>
+    <div class="overlay-amount" id="ov-amount"></div>
+    <div class="overlay-missed" id="ov-missed"></div>
+    <button class="overlay-btn" id="ov-btn-main"></button>
+    <button class="overlay-btn secondary" id="ov-btn-menu">Menu principal</button>
+  </div>
+
+</div>
+
+<script>
+const SYMBOLS = ['🔥','⚡','💎','🌙','⭐','🎯','🔮','🦋','🌊','🍀'];
+const SPECIAL_SYMBOLS = ['👑','🏆'];
+
+const ROUNDS = [
+  { count: 3, time: 3000, mult: 1.2 },
+  { count: 4, time: 2500, mult: 1.5 },
+  { count: 5, time: 2000, mult: 2.0 },
+  { count: 6, time: 1700, mult: 3.0 },
+  { count: 7, time: 1400, mult: 5.0 },
+];
+
+function getRound(r) {
+  if (r < ROUNDS.length) return ROUNDS[r];
+  const last = ROUNDS[ROUNDS.length-1];
+  const extra = r - ROUNDS.length + 1;
+  return { count: last.count + extra, time: Math.max(1200, last.time - extra*100), mult: last.mult * (1.5 + extra*0.3) };
+}
+
+function getBombChance(r) {
+  if (r === 0) return 0;
+  if (r === 1) return 0.10;
+  if (r === 2) return 0.15;
+  if (r === 3) return 0.20;
+  return Math.min(0.30, 0.15 + r * 0.04);
+}
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx = null;
+
+function getCtx() {
+  if (!ctx) ctx = new AudioCtx();
+  return ctx;
+}
+
+function playTone(freq, type='sine', dur=0.12, vol=0.3) {
+  try {
+    const ac = getCtx();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+    osc.start(); osc.stop(ac.currentTime + dur);
+  } catch(e){}
+}
+
+function playSoundCorrect() {
+  playTone(440, 'triangle', 0.15, 0.4);
+  setTimeout(() => playTone(554, 'triangle', 0.15, 0.3), 60);
+}
+
+function playSoundWrong() {
+  playTone(150, 'sawtooth', 0.3, 0.5);
+}
+
+function playSoundBomb() {
+  playTone(80, 'sawtooth', 0.1, 0.6);
+  setTimeout(() => playTone(60, 'square', 0.3, 0.8), 80);
+}
+
+function playSoundReveal(i) {
+  const freqs = [261,294,330,349,392,440,494,523,587,659];
+  playTone(freqs[i % freqs.length], 'sine', 0.15, 0.35);
+}
+
+function playSoundCashout() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f,'triangle',0.15,0.4), i*60));
+}
+
+// State
+let state = {
+  bet: 10,
+  round: 0,
+  sequence: [],
+  bombIndex: -1,
+  inputIndex: 0,
+  multiplier: 1,
+  currentMult: 1,
+  riskMode: false,
+  isSpecial: false,
+  timerInt: null,
+  timerLeft: 0,
+  phase: 'idle',
+  potentialWin: 0,
+  allSymbols: [],
+};
+
+// DOM refs
+const $id = id => document.getElementById(id);
+const $ss = $id('screen-start');
+const $sg = $id('screen-game');
+const $overlay = $id('overlay');
+
+function showScreen(name) {
+  $ss.classList.remove('active');
+  $sg.classList.remove('active');
+  $id('screen-'+name).classList.add('active');
+}
+
+// Bet buttons
+document.querySelectorAll('.bet-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.bet-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.bet = parseInt(btn.dataset.val);
+    $id('bet-display').textContent = state.bet.toFixed(2).replace('.', ',');
+  });
+});
+
+$id('btn-start-game').addEventListener('click', () => {
+  getCtx();
+  startGame();
+});
+
+$id('btn-cashout').addEventListener('click', cashout);
+
+$id('btn-risk').addEventListener('click', () => {
+  if (state.phase !== 'cashout') return;
+  state.riskMode = !state.riskMode;
+  const btn = $id('btn-risk');
+  btn.classList.toggle('active', state.riskMode);
+  btn.textContent = state.riskMode ? '⚡ MODO RISCO ATIVO — double or nothing!' : '⚡ MODO RISCO — +50% mult / +bomba';
+});
+
+$id('ov-btn-menu').addEventListener('click', () => {
+  $overlay.classList.remove('show');
+  showScreen('start');
+});
+
+$id('ov-btn-main').addEventListener('click', () => {
+  $overlay.classList.remove('show');
+  const action = $id('ov-btn-main').dataset.action;
+  if (action === 'retry') startGame();
+  else if (action === 'continue') startRound();
+});
+
+function startGame() {
+  state.round = 0;
+  state.multiplier = 1;
+  state.riskMode = false;
+  state.potentialWin = state.bet;
+  showScreen('game');
+  updateHUD();
+  $id('cashout-area').style.display = 'none';
+  $id('risk-mode-area').style.display = 'none';
+  showRoundAnnounce(() => startRound());
+}
+
+function showRoundAnnounce(cb) {
+  const el = $id('round-announce');
+  $id('round-announce-text').textContent = 'RODADA ' + (state.round + 1);
+  el.classList.add('show');
+  setTimeout(() => {
+    el.classList.remove('show');
+    if (cb) cb();
+  }, 900);
+}
+
+function startRound() {
+  state.phase = 'showing';
+  const roundData = getRound(state.round);
+  state.isSpecial = Math.random() < 0.08;
+
+  // Build symbol pool
+  let pool = [...SYMBOLS];
+  if (state.isSpecial) pool = [...SPECIAL_SYMBOLS, ...SYMBOLS.slice(0,6)];
+
+  // Pick allSymbols (all available for answer grid - 8 symbols)
+  state.allSymbols = shuffle(pool).slice(0, 8);
+
+  // Build sequence from allSymbols
+  const count = roundData.count;
+  state.sequence = [];
+  for (let i = 0; i < count; i++) {
+    state.sequence.push(state.allSymbols[Math.floor(Math.random() * state.allSymbols.length)]);
+  }
+
+  // Bomb
+  const bombChance = getBombChance(state.round) * (state.riskMode ? 1.6 : 1);
+  state.bombIndex = Math.random() < bombChance ? Math.floor(Math.random() * count) : -1;
+
+  state.inputIndex = 0;
+  state.riskMode = false;
+  $id('btn-risk').classList.remove('active');
+
+  $id('cashout-area').style.display = 'none';
+  $id('risk-mode-area').style.display = 'none';
+  $id('timer-wrap').style.display = 'none';
+  $id('answer-grid').style.display = 'none';
+  $id('near-miss').style.display = 'none';
+
+  updateHUD();
+  renderSequence(true);
+  renderProgressDots();
+
+  // Show bomb warning
+  if (state.round >= 1) {
+    setStatus('⚠️ Bomba pode estar escondida...');
+  } else {
+    setStatus('Memorize a sequência!');
+  }
+
+  // After 2s, hide and ask for input
+  setTimeout(() => {
+    hideSequence();
+    startInput(roundData.time);
+  }, 2000);
+}
+
+function renderSequence(visible) {
+  const el = $id('sym-sequence');
+  el.innerHTML = '';
+  state.sequence.forEach((sym, i) => {
+    const card = document.createElement('div');
+    card.className = 'sym-card' + (visible ? ' show' : '') + (state.isSpecial ? ' special' : '');
+    card.textContent = visible ? sym : '?';
+    card.dataset.index = i;
+    if (visible) playSoundReveal(i);
+    el.appendChild(card);
+  });
+}
+
+function hideSequence() {
+  const el = $id('sym-sequence');
+  el.innerHTML = '';
+  setStatus('Repita a sequência!');
+}
+
+function renderProgressDots() {
+  const el = $id('progress-dots');
+  el.innerHTML = '';
+  state.sequence.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' current' : '');
+    dot.id = 'dot-' + i;
+    el.appendChild(dot);
+  });
+}
+
+function updateDots(idx) {
+  state.sequence.forEach((_, i) => {
+    const d = $id('dot-' + i);
+    if (!d) return;
+    if (i < idx) d.className = 'dot done';
+    else if (i === idx) d.className = 'dot current';
+    else d.className = 'dot';
+  });
+}
+
+function startInput(timeLimit) {
+  state.phase = 'input';
+  $id('answer-grid').style.display = 'block';
+  $id('timer-wrap').style.display = 'block';
+  renderAnswerGrid();
+  startTimer(timeLimit);
+}
+
+function renderAnswerGrid() {
+  const el = $id('answer-btns');
+  el.innerHTML = '';
+  state.allSymbols.forEach(sym => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.textContent = sym;
+    btn.addEventListener('click', () => handleAnswer(sym, btn));
+    el.appendChild(btn);
+  });
+}
+
+function handleAnswer(sym, btnEl) {
+  if (state.phase !== 'input') return;
+  const expected = state.sequence[state.inputIndex];
+  const isBomb = state.inputIndex === state.bombIndex;
+
+  if (isBomb) {
+    // HIT BOMB
+    clearTimer();
+    btnEl.classList.add('flash-err');
+    playSoundBomb();
+    $id('game-root').classList.add('shake');
+    setTimeout(() => $id('game-root').classList.remove('shake'), 600);
+    state.phase = 'dead';
+    const missed = (state.potentialWin * getCurrentMult()).toFixed(2).replace('.', ',');
+    setTimeout(() => showOverlay('bomb', missed), 700);
+    return;
+  }
+
+  if (sym === expected) {
+    // CORRECT
+    playSoundCorrect();
+    btnEl.classList.add('flash-ok');
+    setTimeout(() => btnEl.classList.remove('flash-ok'), 300);
+
+    const dot = $id('dot-' + state.inputIndex);
+    if (dot) dot.className = 'dot done';
+
+    state.inputIndex++;
+    updateDots(state.inputIndex);
+
+    if (state.inputIndex >= state.sequence.length) {
+      // ROUND COMPLETE
+      clearTimer();
+      state.phase = 'cashout';
+      const m = getCurrentMult();
+      state.multiplier = m;
+      state.potentialWin = parseFloat((state.bet * m).toFixed(2));
+      updateHUD();
+
+      $id('answer-grid').style.display = 'none';
+      $id('timer-wrap').style.display = 'none';
+      setStatus('');
+
+      if (state.isSpecial) {
+        setStatus('✨ Sequência especial! Bônus aplicado!');
+      }
+
+      showCashoutPhase();
+    }
+  } else {
+    // WRONG
+    clearTimer();
+    playSoundWrong();
+    btnEl.classList.add('flash-err');
+    $id('game-root').classList.add('shake');
+    setTimeout(() => $id('game-root').classList.remove('shake'), 600);
+    state.phase = 'dead';
+
+    // Near miss if last symbol
+    const isLast = state.inputIndex === state.sequence.length - 1;
+    if (isLast) {
+      const nm = $id('near-miss');
+      nm.textContent = 'QUE PENA... R$' + (state.bet * getCurrentMult()).toFixed(2).replace('.', ',') + ' PERDIDOS!';
+      nm.style.display = 'block';
+      setTimeout(() => { nm.style.display = 'none'; }, 1200);
+    }
+
+    const missed = (state.bet * getCurrentMult()).toFixed(2).replace('.', ',');
+    setTimeout(() => showOverlay('loss', missed), 600);
+  }
+}
+
+function showCashoutPhase() {
+  const win = state.potentialWin.toFixed(2).replace('.', ',');
+  $id('btn-cashout').textContent = '💰 SACAR R$' + win + ' AGORA';
+  $id('cashout-area').style.display = 'block';
+
+  if (state.round >= 2) {
+    $id('risk-mode-area').style.display = 'block';
+  }
+
+  state.round++;
+  const nextMult = getRound(state.round).mult * (state.isSpecial ? 1.5 : 1);
+  setStatus('Próximo: ' + (state.potentialWin * nextMult / state.bet).toFixed(1) + 'x | continuar ou sacar?');
+
+  $id('ov-btn-main').textContent = 'Continuar para rodada ' + (state.round + 1);
+  $id('ov-btn-main').dataset.action = 'continue';
+}
+
+function cashout() {
+  if (state.phase !== 'cashout') return;
+  clearTimer();
+  playSoundCashout();
+  state.phase = 'idle';
+  const win = state.potentialWin.toFixed(2).replace('.', ',');
+  showOverlayWin(win);
+}
+
+function getCurrentMult() {
+  let m = 1;
+  for (let i = 0; i <= state.round; i++) {
+    m *= getRound(i).mult;
+  }
+  if (state.isSpecial) m *= 1.5;
+  if (state.riskMode) m *= 1.5;
+  return parseFloat(m.toFixed(2));
+}
+
+function startTimer(ms) {
+  clearTimer();
+  state.timerLeft = ms;
+  const bar = $id('timer-bar');
+  bar.style.width = '100%';
+  bar.style.background = '#a080ff';
+  const interval = 50;
+  state.timerInt = setInterval(() => {
+    state.timerLeft -= interval;
+    const pct = Math.max(0, state.timerLeft / ms * 100);
+    bar.style.width = pct + '%';
+    if (pct < 40) bar.style.background = '#f0c040';
+    if (pct < 20) bar.style.background = '#ef4444';
+    if (state.timerLeft <= 0) {
+      clearTimer();
+      if (state.phase === 'input') {
+        playSoundWrong();
+        state.phase = 'dead';
+        showOverlay('loss', '0,00');
+      }
+    }
+  }, interval);
+}
+
+function clearTimer() {
+  if (state.timerInt) { clearInterval(state.timerInt); state.timerInt = null; }
+}
+
+function updateHUD() {
+  const m = getCurrentMult();
+  $id('hud-mult').textContent = m.toFixed(1) + 'x';
+  $id('hud-round').textContent = 'RODADA ' + (state.round + 1);
+  const win = (state.bet * m).toFixed(2).replace('.', ',');
+  $id('hud-balance').textContent = 'R$' + win;
+
+  const mc = $id('hud-mult');
+  if (m >= 5) mc.style.color = '#ef4444';
+  else if (m >= 3) mc.style.color = '#f0c040';
+  else mc.style.color = '#f0c040';
+}
+
+function setStatus(msg) {
+  $id('status-msg').textContent = msg;
+}
+
+function showOverlay(type, missed) {
+  $id('answer-grid').style.display = 'none';
+  $id('cashout-area').style.display = 'none';
+  $id('risk-mode-area').style.display = 'none';
+  $id('timer-wrap').style.display = 'none';
+
+  const icon = $id('ov-icon');
+  const title = $id('ov-title');
+  const sub = $id('ov-sub');
+  const amount = $id('ov-amount');
+  const missed_el = $id('ov-missed');
+  const btn = $id('ov-btn-main');
+
+  title.className = 'overlay-title';
+
+  if (type === 'bomb') {
+    icon.textContent = '💣';
+    title.textContent = 'BOMBA!';
+    title.classList.add('bomb');
+    sub.textContent = 'Você acertou a bomba escondida. Tente novamente!';
+    amount.textContent = '-R$' + state.bet.toFixed(2).replace('.', ',');
+    amount.style.color = '#ef4444';
+    missed_el.textContent = 'Você perdeu R$' + missed + ' em potencial';
+  } else {
+    icon.textContent = '💥';
+    title.textContent = 'ERROU!';
+    title.classList.add('loss');
+    sub.textContent = 'Memória falhou. Sua aposta foi perdida.';
+    amount.textContent = '-R$' + state.bet.toFixed(2).replace('.', ',');
+    amount.style.color = '#ef4444';
+    missed_el.textContent = missed !== '0,00' ? 'Você quase ganhou R$' + missed : '';
+  }
+
+  btn.textContent = 'Jogar novamente';
+  btn.dataset.action = 'retry';
+  $overlay.classList.add('show');
+}
+
+function showOverlayWin(win) {
+  $id('answer-grid').style.display = 'none';
+  $id('cashout-area').style.display = 'none';
+  $id('risk-mode-area').style.display = 'none';
+
+  const icon = $id('ov-icon');
+  const title = $id('ov-title');
+  const sub = $id('ov-sub');
+  const amount = $id('ov-amount');
+  const missed_el = $id('ov-missed');
+  const btn = $id('ov-btn-main');
+
+  icon.textContent = '💰';
+  title.textContent = 'SACOU!';
+  title.className = 'overlay-title win';
+  sub.textContent = 'Você sacou na hora certa. Lucro garantido!';
+  amount.textContent = '+R$' + win;
+  amount.style.color = '#4ade80';
+
+  const nextPotential = (state.potentialWin * getRound(state.round).mult).toFixed(2).replace('.', ',');
+  missed_el.textContent = 'Próxima rodada poderia render R$' + nextPotential;
+
+  btn.textContent = 'Jogar novamente';
+  btn.dataset.action = 'retry';
+  $overlay.classList.add('show');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+</script>
